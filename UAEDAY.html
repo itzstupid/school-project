@@ -2173,10 +2173,8 @@ function saveBookProgress() {
    CREATE SIDEBAR
 ========================================== */
 
-const bookButton = document.createElement("button");
-bookButton.id = "bookLaunch";
-bookButton.textContent = "📚 Book Library";
-document.querySelector("header").appendChild(bookButton);
+const bookButton = document.getElementById("bookLaunch");
+if (bookButton) bookButton.textContent = "📚 Book Library";
 
 const bookOverlay = document.createElement("div");
 bookOverlay.id = "bookOverlay";
@@ -2186,6 +2184,7 @@ const bookSidebar = document.createElement("aside");
 bookSidebar.id = "bookSidebar";
 bookSidebar.innerHTML = `
   <button id="bookClose" style="float:right;">✕</button>
+  <button id="bookNormalMode" style="float:right;margin-right:10px;background:#3a164a;color:white;border:1px solid #b6ff00;padding:10px 14px;border-radius:8px;font-weight:bold;">Normal Mode</button>
   <button id="bookDevOpen" style="float:right;margin-right:10px;background:#b6ff00;color:#160020;border:0;padding:10px 16px;border-radius:8px;font-weight:bold;">DEV</button>
   <button id="bookLibraryFullscreen" style="float:right;margin-right:10px;background:#3a164a;color:white;border:1px solid #b6ff00;padding:10px 12px;border-radius:8px;">⛶ Full Screen</button>
   <div style="clear:both"></div>
@@ -2276,6 +2275,19 @@ bookOverlay.addEventListener("click",closeBookSidebar);
 document.getElementById("bookClose").addEventListener("click",closeBookSidebar);
 document.getElementById("bookCloseReader").addEventListener("click",()=>{
   bookReader.classList.remove("open");
+});
+
+document.getElementById("bookNormalMode").addEventListener("click",()=>{
+  devMode=false;
+  storage.setItem("ltDevMode","false");
+  // Restore ordinary point-based level access without deleting earned progress.
+  unlockedBookLevels=["Beginner"];
+  if(bookPoints>=30) unlockedBookLevels.push("Intermediate");
+  if(bookPoints>=60) unlockedBookLevels.push("Professional");
+  if(bookPoints>=90) unlockedBookLevels.push("Expert");
+  saveBookProgress();
+  renderBookLevels();
+  speakBookMessage("Normal mode enabled. Developer mode is turned off.");
 });
 
 document.getElementById("bookDevOpen").addEventListener("click",()=>{
@@ -2514,6 +2526,7 @@ document.getElementById("bookClaim").addEventListener("click",()=>{
 renderBookLevels();
 </script><div id="bookOverlay"></div><aside id="bookSidebar">
   <button id="bookClose" style="float:right;">✕</button>
+  <button id="bookNormalMode" style="float:right;margin-right:10px;background:#3a164a;color:white;border:1px solid #b6ff00;padding:10px 14px;border-radius:8px;font-weight:bold;">Normal Mode</button>
   <button id="bookDevOpen" style="float:right;margin-right:10px;background:#b6ff00;color:#160020;border:0;padding:10px 16px;border-radius:8px;font-weight:bold;">DEV</button>
   <button id="bookLibraryFullscreen" style="float:right;margin-right:10px;background:#3a164a;color:white;border:1px solid #b6ff00;padding:10px 12px;border-radius:8px;">⛶ Full Screen</button>
   <div style="clear:both"></div>
@@ -2610,6 +2623,7 @@ renderBookLevels();
   </div>
 </div><div id="bookOverlay" class=""></div><aside id="bookSidebar" class="">
   <button id="bookClose" style="float:right;">✕</button>
+  <button id="bookNormalMode" style="float:right;margin-right:10px;background:#3a164a;color:white;border:1px solid #b6ff00;padding:10px 14px;border-radius:8px;font-weight:bold;">Normal Mode</button>
   <button id="bookDevOpen" style="float:right;margin-right:10px;background:#b6ff00;color:#160020;border:0;padding:10px 16px;border-radius:8px;font-weight:bold;">DEV</button>
   <button id="bookLibraryFullscreen" style="float:right;margin-right:10px;background:#3a164a;color:white;border:1px solid #b6ff00;padding:10px 12px;border-radius:8px;">⛶ Full Screen</button>
   <div style="clear:both"></div>
