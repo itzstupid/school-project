@@ -2383,6 +2383,9 @@ bookReader.innerHTML = `
 document.body.appendChild(bookReader);
 
 function openBookSidebar() {
+  // Reset inline styles left behind by closing, then reopen via CSS classes.
+  bookSidebar.style.removeProperty("transform");
+  bookOverlay.style.removeProperty("display");
   bookSidebar.classList.add("open");
   bookOverlay.classList.add("open");
   renderBookLevels();
@@ -2390,9 +2393,9 @@ function openBookSidebar() {
 function closeBookSidebar() {
   // Close the single dynamically-created library and clear overlay state.
   bookSidebar.classList.remove("open");
-  bookSidebar.style.transform = "translateX(-105%)";
+  bookSidebar.style.removeProperty("transform");
   bookOverlay.classList.remove("open");
-  bookOverlay.style.display = "none";
+  bookOverlay.style.removeProperty("display");
   // If the library is in fullscreen, exit fullscreen as well.
   if (document.fullscreenElement === bookSidebar) {
     document.exitFullscreen().catch(() => {});
