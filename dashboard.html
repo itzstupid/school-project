@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food & Energy Dashboard | EcoSpace</title>
+<style>
+:root{--bg:#090b20;--panel:#111735;--panel2:#151f43;--cyan:#48dfff;--lime:#a8ff45;--gold:#ffc64a;--muted:#aab7d8;--white:#f5f8ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--white);background:radial-gradient(circle at 15% 5%,#20245a 0,transparent 34%),radial-gradient(circle at 90% 30%,#123b55 0,transparent 30%),var(--bg);min-height:100vh}
+header{padding:34px 6vw 22px;text-align:center}
+.eyebrow{color:var(--lime);font-size:.78rem;letter-spacing:3px;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(2rem,5vw,3.6rem);margin:10px 0;background:linear-gradient(90deg,var(--cyan),#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{color:var(--muted);font-size:1.02rem}
+.wrap{width:min(1160px,92%);margin:0 auto 55px}
+.section-title{font-size:1.25rem;margin:25px 0 15px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card,.ai-card{background:linear-gradient(145deg,rgba(25,36,78,.96),rgba(12,18,43,.96));border:1px solid rgba(72,223,255,.3);border-radius:20px;box-shadow:0 10px 35px #0005}
+.metric{padding:22px;position:relative;overflow:hidden}
+.metric:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-35px;top:-40px;background:rgba(72,223,255,.08)}
+.metric .icon{font-size:1.8rem}
+.metric h2{font-size:.98rem;color:var(--muted);font-weight:600;margin:12px 0 8px}
+.value{font-size:2rem;font-weight:850;letter-spacing:-1px}.status-pill{display:inline-block;vertical-align:middle;margin-left:5px;padding:5px 8px;border-radius:7px;font-size:.62rem;letter-spacing:.5px;background:#183d31;color:#a8ffb8;border:1px solid #4caa78}.status-pill.danger{background:#541d2a;color:#ffd5dc;border-color:#ff536b;animation:dangerPulse 1s infinite alternate}@keyframes dangerPulse{from{box-shadow:0 0 0 #ff536b00}to{box-shadow:0 0 12px #ff536b88}}
+.value small{font-size:.9rem;color:var(--muted);font-weight:600}
+.bar{height:9px;background:#273153;border-radius:20px;margin-top:16px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--cyan),var(--lime))}
+.note{color:#8190b6;font-size:.76rem;margin-top:9px}
+.lower{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:18px}
+.panel{padding:24px}
+.panel h2{margin:0 0 8px;font-size:1.25rem}
+.panel p{color:var(--muted);line-height:1.65}
+.statline{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #ffffff15;color:var(--muted)}
+.statline strong{color:var(--white)}
+.ai-card{margin-top:20px;padding:clamp(20px,4vw,34px);border-color:rgba(168,255,69,.42)}
+.ai-head{display:flex;align-items:center;gap:13px}
+.ai-icon{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#9cff42,#27d9ff);display:grid;place-items:center;color:#091126;font-size:1.5rem;font-weight:900}
+.ai-head h2{margin:0;font-size:1.45rem}
+.ai-head p{margin:5px 0 0;color:var(--muted);font-size:.9rem}
+.intro{line-height:1.75;color:#dbe5ff;margin:22px 0}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:13px 20px;font-weight:800;font-size:.94rem;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.primary{background:linear-gradient(90deg,var(--lime),#6be8cf);color:#071326}
+.secondary{background:#1e2a53;color:#eaf4ff;border:1px solid #52658e}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.readbox{display:none;margin-top:20px;padding:20px;background:#090f29;border:1px solid #3d5686;border-radius:14px;line-height:1.75;color:#dbe5ff}
+.readbox.show{display:block}
+.readbox h3{margin-top:0;color:var(--lime)}
+.complete{margin-top:14px}
+.chat{margin-top:25px;padding-top:22px;border-top:1px solid #ffffff20}
+.chat h3{margin:0 0 6px}
+.lock-msg{color:var(--gold);font-size:.9rem;margin:8px 0 14px}
+.chatbox{height:230px;overflow:auto;background:#080e25;border:1px solid #2b3c69;border-radius:14px;padding:14px;margin:14px 0}
+.message{max-width:90%;padding:11px 14px;border-radius:13px;margin:9px 0;line-height:1.5;font-size:.93rem;white-space:pre-wrap}
+.bot{background:#1a2a4d;border:1px solid #35527e}
+.user{background:#26452e;border:1px solid #56864d;margin-left:auto}
+.askrow{display:flex;gap:9px}
+.askrow input{flex:1;min-width:0;background:#080e25;border:1px solid #42557f;border-radius:12px;padding:14px;color:white;font-size:1rem;outline:none}
+.askrow input:focus{border-color:var(--cyan)}
+.askrow button{white-space:nowrap}
+footer{text-align:center;color:#8290b4;padding:25px;font-size:.8rem}
+@media(max-width:760px){.metrics{grid-template-columns:1fr}.lower{grid-template-columns:1fr}.askrow{flex-direction:column}.askrow button{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">EcoSpace • Sustainable Living</div>
+  <h1>Food & Energy Dashboard</h1>
+  <div class="subtitle">A smarter way to grow food, save water and manage clean energy.</div>
+</header>
+<main class="wrap">
+  <h2 class="section-title">🌱 Live Project Overview</h2>
+  <section class="metrics">
+    <article class="card metric">
+      <div class="icon">🌿</div><h2>Food Production</h2>
+      <div class="value"><span class="count-up">90</span><small>%</small> <span class="status-pill" aria-live="polite">NORMAL</span></div>
+      <div class="bar"><span class="progress-up" data-target="99" style="width:90%"></span></div>
+      <div class="note">Illustrative project productivity level</div>
+    </article>
+    <article class="card metric">
+      <div class="icon">⚡</div><h2>Energy Output</h2>
+      <div class="value">3.5 <small>kW</small></div>
+      <div class="bar"><span style="width:70%"></span></div>
+      <div class="note">Example output for this model</div>
+    </article>
+    <article class="card metric">
+      <div class="icon">💧</div><h2>Water Recovery</h2>
+      <div class="value"><span class="count-up">90</span><small>%</small> <span class="status-pill" aria-live="polite">NORMAL</span></div>
+      <div class="bar"><span class="progress-up" data-target="99" data-delay="1800" style="width:90%"></span></div>
+      <div class="note">Illustrative water-reuse level</div>
+    </article>
+  </section>
+
+  <section class="lower">
+    <article class="card panel">
+      <h2>🌍 Why these numbers matter</h2>
+      <p>The dashboard brings three important parts of sustainable living together. It helps people understand whether a habitat is producing food, generating energy and making good use of water.</p>
+      <div class="statline"><span>Food production</span><strong>Supports fresh food</strong></div>
+      <div class="statline"><span>Clean energy</span><strong>Can power equipment</strong></div>
+      <div class="statline"><span>Water recovery</span><strong>Reduces water waste</strong></div>
+    </article>
+    <article class="card panel">
+      <h2>🛰️ How it helps daily life</h2>
+      <p>In a home, school or future space habitat, these systems can work together to make resources go further.</p>
+      <div class="statline"><span>At home</span><strong>Save electricity and water</strong></div>
+      <div class="statline"><span>At school</span><strong>Learn resource management</strong></div>
+      <div class="statline"><span>In space</span><strong>Reuse limited resources</strong></div>
+    </article>
+  </section>
+
+  <section class="ai-card">
+    <div class="ai-head">
+      <div class="ai-icon">✦</div>
+      <div><h2>EcoGuide AI</h2><p>Your project and environment learning assistant</p></div>
+    </div>
+    <p class="intro">Choose <b>Listen</b> to hear the explanation or <b>Read</b> to see it on screen. Once you finish either one, you can ask EcoGuide questions about this dashboard, sustainability and the environment.</p>
+    <div class="actions">
+      <button class="primary" id="listenBtn">🔊 Listen</button>
+      <button class="secondary" id="readBtn">📖 Read</button>
+      <button class="secondary" id="stopBtn" disabled>■ Stop audio</button>
+    </div>
+    <div class="readbox" id="readBox">
+      <h3>Why is the Food & Energy Dashboard important?</h3>
+      <p>This project shows how people can manage three essential resources: food, energy and water. Food production is important because growing crops nearby can provide fresh food and reduce the need to transport it over long distances.</p>
+      <p>Clean energy, such as solar power, can provide electricity for lights, pumps and other equipment. Using renewable energy can reduce the need for fossil fuels and help lower pollution.</p>
+      <p>Water recovery means collecting and treating suitable used water so it can be reused for purposes such as irrigation. This helps reduce waste and saves valuable fresh water.</p>
+      <p>These ideas can improve daily life in homes, schools and communities. They are especially useful in places where water and other resources are limited. In a future space habitat, recycling water, growing food and producing reliable energy would be important for people living far from Earth.</p>
+      <p>The dashboard puts the information in one place. It helps people monitor resources, notice problems and make better decisions. The percentages and energy value shown here are example figures for the model, not measurements from a real system.</p>
+      <button class="primary complete" id="finishRead">I finished reading</button>
+    </div>
+    <div class="chat">
+      <h3>💬 Ask EcoGuide</h3>
+      <div class="lock-msg" id="lockMsg">🔒 Listen to the explanation or finish reading to unlock questions.</div>
+      <div class="chatbox" id="chatBox" aria-live="polite">
+        <div class="message bot">Hello! I'm EcoGuide. I can answer questions about this project and environmental topics only.</div>
+      </div>
+      <div class="askrow">
+        <input id="question" type="text" placeholder="Ask about food, energy, water or the environment…" disabled>
+        <button class="primary" id="askBtn" disabled>Ask AI</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>EcoSpace • Learn today for a more sustainable tomorrow</footer>
+<script>
+// Slowly move each indicator through random values. Occasionally it can fall to 60%.
+function animateDashboard(){
+  function animateRandomly(card, initialDelay=0){
+    const valueEl=card.querySelector('.count-up');
+    const barEl=card.querySelector('.progress-up');
+    const statusEl=card.querySelector('.status-pill');
+    if(!valueEl || !barEl || !statusEl) return;
+
+    let current=90;
+    let target=94;
+    let segmentStart=90;
+    let startTime=0;
+    let duration=3000;
+    let holding=false;
+
+    function updateDisplay(){
+      const shown=Math.round(current);
+      valueEl.textContent=String(shown);
+      barEl.style.width=current+'%';
+      if(shown<=70){
+        statusEl.textContent='⚠ DANGER';
+        statusEl.classList.add('danger');
+      }else{
+        statusEl.textContent='NORMAL';
+        statusEl.classList.remove('danger');
+      }
+    }
+
+    function chooseNext(){
+      // Most readings stay in the normal 90–99% range.
+      // Occasionally a low reading occurs to demonstrate a warning situation.
+      target=Math.random()<0.13 ? 60 : 90+Math.floor(Math.random()*10);
+      segmentStart=current;
+      startTime=performance.now();
+      duration=2600+Math.random()*2400;
+      holding=false;
+    }
+
+    function frame(now){
+      if(now<initialDelay){
+        requestAnimationFrame(frame);
+        return;
+      }
+      if(startTime===0) chooseNext();
+
+      if(!holding){
+        const progress=Math.min((now-startTime)/duration,1);
+        const eased=progress*progress*(3-2*progress);
+        current=segmentStart+(target-segmentStart)*eased;
+        updateDisplay();
+
+        if(progress>=1){
+          current=target;
+          updateDisplay();
+          holding=true;
+          startTime=now;
+        }
+      }else if(now-startTime>=2000){
+        chooseNext();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  const cards=document.querySelectorAll('.metrics .metric');
+  if(cards[0]) animateRandomly(cards[0],0);
+  if(cards[2]) animateRandomly(cards[2],900);
+}
+window.addEventListener('DOMContentLoaded',animateDashboard);
+
+const explanation = `This project shows how people can manage three essential resources: food, energy and water. Food production is important because growing crops nearby can provide fresh food and reduce the need to transport it over long distances. Clean energy, such as solar power, can provide electricity for lights, pumps and other equipment. Using renewable energy can reduce the need for fossil fuels and help lower pollution. Water recovery means collecting and treating suitable used water so it can be reused for purposes such as irrigation. This helps reduce waste and saves valuable fresh water. These ideas can improve daily life in homes, schools and communities. They are especially useful in places where water and other resources are limited. In a future space habitat, recycling water, growing food and producing reliable energy would be important for people living far from Earth. The dashboard puts the information in one place. It helps people monitor resources, notice problems and make better decisions. The percentages and energy value shown here are example figures for the model, not measurements from a real system.`;
+const listenBtn=document.getElementById('listenBtn'),readBtn=document.getElementById('readBtn'),stopBtn=document.getElementById('stopBtn');
+const readBox=document.getElementById('readBox'),finishRead=document.getElementById('finishRead');
+const question=document.getElementById('question'),askBtn=document.getElementById('askBtn'),chatBox=document.getElementById('chatBox'),lockMsg=document.getElementById('lockMsg');
+let unlocked=false;
+function unlockChat(){unlocked=true;question.disabled=false;askBtn.disabled=false;lockMsg.textContent='✓ Questions unlocked! Ask about this project or the environment.';question.focus();}
+function addMessage(text,who){const div=document.createElement('div');div.className='message '+who;div.textContent=text;chatBox.appendChild(div);chatBox.scrollTop=chatBox.scrollHeight;}
+listenBtn.addEventListener('click',()=>{
+ if(!('speechSynthesis' in window)){addMessage('Your browser does not support text-to-speech. Please use Read instead.','bot');return;}
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(explanation);
+ utterance.rate=0.94;utterance.pitch=1;utterance.lang='en-US';
+ utterance.onstart=()=>{listenBtn.disabled=true;stopBtn.disabled=false;};
+ utterance.onend=()=>{listenBtn.disabled=false;stopBtn.disabled=true;unlockChat();};
+ utterance.onerror=()=>{listenBtn.disabled=false;stopBtn.disabled=true;};
+ speechSynthesis.speak(utterance);
+});
+stopBtn.addEventListener('click',()=>{speechSynthesis.cancel();listenBtn.disabled=false;stopBtn.disabled=true;});
+readBtn.addEventListener('click',()=>{readBox.classList.add('show');readBox.scrollIntoView({behavior:'smooth',block:'nearest'});});
+finishRead.addEventListener('click',()=>{unlockChat();lockMsg.scrollIntoView({behavior:'smooth',block:'center'});});
+function answer(q){
+ const s=q.toLowerCase();
+ const topics=['food','crop','plant','greenhouse','farm','energy','solar','electric','power','water','recycl','recover','reuse','environment','pollut','climate','sustain','renewable','habitat','space','earth','resource','waste','dashboard','productivity','irrigat','carbon','fossil','conserv','ecosystem','nature','biodiversity','soil','oxygen'];
+ if(!topics.some(t=>s.includes(t))) return "I can only answer questions about this Food & Energy Dashboard, sustainability and the environment. Try asking about solar energy, growing food, saving water or reducing pollution.";
+ if(/who (are|is) you|your name/.test(s)) return "I'm EcoGuide, your learning assistant for this Food & Energy Dashboard and environmental topics.";
+ if(/dashboard|what does.*show|what.*numbers|85|3.5|66/.test(s)) return "The dashboard brings together three example measures: food production at 85%, energy output at 3.5 kW and water recovery at 66%. They are illustrative values for the school model, not readings from a real installation.";
+ if(/why.*(important|matter)|importance|purpose|benefit/.test(s)) return "It shows how food, energy and water systems can work together. Growing food locally supports food access, renewable energy can power equipment with less pollution, and recovering suitable water reduces waste. Monitoring all three helps people make informed decisions.";
+ if(/solar|renewable|energy|electric|power/.test(s)) return "Solar panels convert sunlight into electricity. That electricity can run lights, pumps and monitoring equipment. Renewable energy can reduce reliance on fossil fuels, although energy storage may be needed when sunlight is unavailable.";
+ if(/water|recover|reuse|recycl/.test(s)) return "Water recovery collects and treats suitable used water so it can be reused for tasks such as irrigation. Reuse must match the water quality to its purpose; water for drinking needs much stricter treatment and safety checks.";
+ if(/food|crop|plant|greenhouse|farm|grow|irrigat/.test(s)) return "A greenhouse can help protect crops and control growing conditions. Efficient irrigation delivers water to plant roots, while monitoring plant health helps avoid wasting water and other resources.";
+ if(/daily|home|school|life/.test(s)) return "In daily life, these ideas encourage people to switch off unused lights, choose efficient appliances, avoid wasting food, grow suitable plants and use water carefully. Small choices help conserve resources.";
+ if(/pollut|climate|carbon|fossil/.test(s)) return "Using less fossil-fuel energy, reducing waste and using resources efficiently can help lower pollution and greenhouse-gas emissions. Solar power is one renewable option.";
+ if(/space|habitat|planet/.test(s)) return "A space habitat would have limited supplies, so it would need reliable energy, carefully managed food production and systems that recover and reuse water. The same resource-saving ideas are useful on Earth.";
+ return "A useful environmental principle is to use resources efficiently: grow food thoughtfully, choose cleaner energy where possible, recover suitable water safely and reduce waste. Which part of the dashboard would you like to explore further?";
+}
+function ask(){const q=question.value.trim();if(!q||!unlocked)return;addMessage(q,'user');question.value='';setTimeout(()=>addMessage(answer(q),'bot'),180);}
+askBtn.addEventListener('click',ask);
+question.addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
+window.addEventListener('beforeunload',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();});
+</script>
+</body>
+</html>
